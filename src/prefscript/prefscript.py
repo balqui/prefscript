@@ -27,6 +27,14 @@ from prefscript.gnums import ShowGNums
 
 # ~ __version__ = "2.0.6" # ~ bumped and moved to src/prefscript/__init__.py
 
+def seq2str(n):
+    '''
+    could be in ascii7io but requires cantorpairs:
+    makes string out of Cantor tuple of zz-encoded ints, which
+    should be all even and in range(32, 127) to be printable 
+    '''
+    return ''.join(chr(x//2) for x in cp.seq(n) if x % 2 == 0 and 32 <= x and x < 127)
+
 def main():
 
     ap = ArgumentParser(
@@ -114,11 +122,12 @@ def main():
                 app.read in ("int", "intpair", "intseq", "nothing"), 
                 f"No input but unknown --read value {app.read}")
             cp.ensure.that(
-                app.write in ("int", "ascii", "bool", "intseq"), 
+                app.write in ("int", "ascii", "oldascii", "bool", "intseq"), 
                 f"Unknown --write value {app.write}")
             # ~ outf = int2str if app.write == "ascii" \
                            # ~ else lambda x: eval(app.write)(x)
-            if app.write == "ascii": app.write == "int2str"
+            if app.write == "ascii": app.write = "seq2str"
+            if app.write == "oldascii": app.write = "int2str"
             if app.write == "intseq": app.write = "cp.seq"
             outf = lambda x: eval(app.write)(x)
             scrmk = ScriptMaker(PReFScript(), 
