@@ -10,7 +10,8 @@ Author: Jose L Balcazar, ORCID 0000-0003-4248-4528
 Copyleft: MIT License (https://en.wikipedia.org/wiki/MIT_License)
 '''
 
-import cantorpairs as cp
+# ~ import cantorpairs as cp
+import prefscript.altpairs as cp
 from prefscript.fundata import FunData
     
 class BasicFun(dict):

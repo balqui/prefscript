@@ -70,9 +70,14 @@ def trec(recurse, base, is_base):
     def loop(z):
         "create the looping version of tail recursion"
         while not is_base(z):
-            # ~ if z > 1000:
+            # ~ if z < 1000:
                 # ~ "Available, might be useful for tracing"
-                # ~ print(f"In trec, seq(z) = {cp.seq(z)}")
+                # ~ print(f"In trec, z = {z}")
+            # ~ else:
+                # ~ print(f"In trec, seq(z) = ", end = '')
+                # ~ for d in cp.seq(z):
+                    # ~ print(d if d < 10000000 else "+", end = ' - ')
+                # ~ print()
             z = recurse(z)
         return base(z)
 
