@@ -36,7 +36,7 @@ def mu(x, test):
     z = 0
     while not test(cp.dp(x, z)):
         z += 1
-    return z
+    return cp.nat(z)
 
 def rec(recurse, base, is_base):
     '''
@@ -49,8 +49,9 @@ def rec(recurse, base, is_base):
         "create the adequate course of values"
         x = cp.pr_R(z)
         p = cp.pr_L(z)
-        sq = 0 # empty sequence
-        for y in range(x + 1):
+        # ~ sq = 0 # empty sequence
+        sq = cp.nil() # empty sequence
+        for y in range(int(x) + 1):
             z = cp.dp(p, y)
             new = base(z) if is_base(z) else recurse(cp.dp(z, sq))
             sq = cp.dp(new, sq)
@@ -64,15 +65,17 @@ def trec(recurse, base, is_base):
     Tail recursion in loop form: all three functions expect as
     input a pair <param.indval> where param carries the partial
     result and indval is the inductively progressing value.
-    NOT IN USE YET.
+    NOT IN USE YET in the distributed PyPI version.
     '''
 
     def loop(z):
         "create the looping version of tail recursion"
         while not is_base(z):
+            # ~ if True:
             # ~ if z < 1000:
                 # ~ "Available, might be useful for tracing"
                 # ~ print(f"In trec, z = {z}")
+                # ~ if z == 0: exit(2)
             # ~ else:
                 # ~ print(f"In trec, seq(z) = ", end = '')
                 # ~ for d in cp.seq(z):

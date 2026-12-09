@@ -27,6 +27,12 @@ from prefscript.gnums import ShowGNums
 
 # ~ __version__ = "2.0.6" # ~ bumped and moved to src/prefscript/__init__.py
 
+
+from sys import setrecursionlimit
+setrecursionlimit(100000)
+import tracemalloc
+tracemalloc.start()
+
 def seq2str(n):
     '''
     could be in ascii7io but requires cantorpairs:

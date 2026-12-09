@@ -1,0 +1,43 @@
+# Tail-recursive construction of addition on top of successor.
+# Won't work under public versions like 2.0.6, requires 2.1.*.
+# We are only allowed to use add within the program to get 
+# the successor by adding 1.
+
+main: add_recurs
+
+add_recurs:
+    "gets <x.y>, finds x+y via a recursive construction"
+    "x acts as accumulator instead of remaining a parameter" 
+    "y is still the inductive variable"
+    trec add_1_to_acc base_case is_zero_R
+
+is_zero_R:
+    "is the relevant part of input zero, that is, base case?"
+    comp neg (comp gt pair pr_R k_0)
+
+base_case:
+    "gets called on <x.y> when y is zero hence sum is x"
+    pr_L
+
+add_1_to_acc:
+    "gets called on <x.y> when y is nonzero"
+    pair comp succ pr_L comp ant pr_R
+
+
+succ:
+    comp add pair id k_1
+
+pr_L: comp proj piggyback0
+pr_R: comp s_tup piggyback1
+
+k_0: comp diff pair k_1 k_1
+piggyback1: pair id k_1
+piggyback0: pair id k_0
+
+gt:
+    "test x > y given <x.y>"
+    comp sign diff
+
+neg: comp diff pair k_1 id
+ant: comp diff pair id k_1
+sign: comp diff pair id ant

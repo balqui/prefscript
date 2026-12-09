@@ -25,7 +25,7 @@ class BasicFun(dict):
 "k_1", 
 "The constant 1 function", 
 "basic", tuple(),
-"lambda x: 1", cp.dp(0, 0))
+"lambda x: cp.nat(1)", cp.dp(0, 0))   # SINGLE CALL TO nat
 
         self["id"]    = FunData(
 "id",
