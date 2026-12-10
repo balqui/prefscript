@@ -34,7 +34,7 @@ from prefscript.ascii7io import str2int
 def mu(x, test):
     "ancillary linear search function for implementing mu-minimization"
     z = 0
-    while not test(cp.dp(x, z)):
+    while not int(test(cp.dp(x, z))):
         z += 1
     return cp.nat(z)
 
@@ -53,7 +53,7 @@ def rec(recurse, base, is_base):
         sq = cp.nil() # empty sequence
         for y in range(int(x) + 1):
             z = cp.dp(p, y)
-            new = base(z) if is_base(z) else recurse(cp.dp(z, sq))
+            new = base(z) if int(is_base(z)) else recurse(cp.dp(z, sq))
             sq = cp.dp(new, sq)
         return sq
 
@@ -70,17 +70,7 @@ def trec(recurse, base, is_base):
 
     def loop(z):
         "create the looping version of tail recursion"
-        while not is_base(z):
-            # ~ if True:
-            # ~ if z < 1000:
-                # ~ "Available, might be useful for tracing"
-                # ~ print(f"In trec, z = {z}")
-                # ~ if z == 0: exit(2)
-            # ~ else:
-                # ~ print(f"In trec, seq(z) = ", end = '')
-                # ~ for d in cp.seq(z):
-                    # ~ print(d if d < 10000000 else "+", end = ' - ')
-                # ~ print()
+        while not int(is_base(z)):
             z = recurse(z)
         return base(z)
 

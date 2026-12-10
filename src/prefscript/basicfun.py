@@ -61,7 +61,7 @@ class BasicFun(dict):
 "diff",
 "Modified difference max(0, x-y) of the two components of input <x.y>",     
 "basic", tuple(),
-"lambda x: max(0, cp.pr_L(x) - cp.pr_R(x))", cp.dp(0, 6))
+"lambda x: cp.nat(max(0, int(cp.pr_L(x)) - int(cp.pr_R(x))))", cp.dp(0, 6))
 
     def showgnums(self):
         for f in sorted(self, key = lambda x: cp.pr_R(self[x].index)):

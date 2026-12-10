@@ -135,7 +135,7 @@ def main():
             if app.write == "ascii": app.write = "seq2str"
             if app.write == "oldascii": app.write = "int2str"
             if app.write == "intseq": app.write = "cp.seq"
-            outf = lambda x: eval(app.write)(x)
+            outf = lambda x: eval(app.write)(int(x))
             scrmk = ScriptMaker(PReFScript(), 
                                 Path(f).resolve(), import_folder)
             scr = scrmk.transform(ast)
