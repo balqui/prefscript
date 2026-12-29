@@ -68,10 +68,8 @@ def main():
     
     # pragma-enabled arguments:
     
-    ap.add_argument("-I", "--import_folder", nargs = 1, 
-        default = None,               # refreshed below upon reading pragmas
-        help = "additional folder where to search for imported files",
-        action = "extend")                # should allow maybe more than one
+    ap.add_argument("-I", "--import_folder", action="append",
+        help="additional import folder (repeatable, searched in order before pragma folders)")
     ap.add_argument("-R", "--read", 
         default = None,               # refreshed below upon reading pragmas
         help = "Read from standard input instead: int (default) or"\
@@ -99,17 +97,17 @@ def main():
             script_text = ff.read()
     
         # check out pragmas and see if they are superseded by CLI args
-        pragmas = dict(prprpr.parse(script_text))
+        import_folders = app.import_folder or []
+        pragmas = {}
+        for key, value in prprpr.parse(script_text):
+            if key == "import_folder":
+                import_folders.append(value)
+            else:
+                pragmas[key] = value
         if app.read is None:
             app.read = pragmas["read"] if "read" in pragmas else "int"
         if app.write is None: 
             app.write = pragmas["write"] if "write" in pragmas else "int"
-        import_folder = app.import_folder
-        if import_folder is None:
-            import_folder = pragmas["import_folder"] \
-                            if "import_folder" in pragmas else None
-        else:
-            import_folder = import_folder[0]
 
         ast = prfsparser(script_text)
         run = True
@@ -118,7 +116,7 @@ def main():
             run = False
         if app.Goedel_nums:
             gen_gnums = ShowGNums(PReFScript(), 
-                                  Path(f).resolve(), import_folder)
+                                  Path(f).resolve(), import_folders)
             gen_gnums.gprint(ast)
             run = False
         if run:
@@ -137,7 +135,7 @@ def main():
             if app.write == "intseq": app.write = "cp.seq"
             outf = lambda x: eval(app.write)(int(x))
             scrmk = ScriptMaker(PReFScript(), 
-                                Path(f).resolve(), import_folder)
+                                Path(f).resolve(), import_folders)
             scr = scrmk.transform(ast)
             scr.to_python('main')
             mainf = scr.pycode['main']

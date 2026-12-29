@@ -24,7 +24,7 @@ import cantorpairs as cp
 
 from prefscript.fundata import FunData
 from prefscript.parser import prfsparser
-from prefscript.codegen import funfact, seemsfactgen
+from prefscript.codegen import funfact, seemsfactgen, import_paths
 from prefscript.script import PReFScript       # for the recursive calls on imports
 
 # A handful of ancillary constants and functions
@@ -74,10 +74,7 @@ class GNumCalc(Transformer):
         super().__init__(self)
         self.script = script
         self.imported = imported
-        if import_folder is not None:
-            self.import_folder = Path(import_folder)
-        else:
-            self.import_folder = None
+        self.import_folders = import_paths(import_folder)
         self.filename = filename
         FILENAMES.add(self.filename)
 
@@ -187,9 +184,7 @@ class GNumCalc(Transformer):
         if not filename.endswith(".prfs"):
             filename += ".prfs"
 
-        import_folders = list()
-        if self.import_folder is not None:
-            import_folders.append(self.import_folder)
+        import_folders = list(self.import_folders)
         import_folders.append(self.filename.parent)
         import_folders.append(Path(__file__).parent / "stdprfs")
 
@@ -205,8 +200,8 @@ class GNumCalc(Transformer):
             f"Did not find {filename} to import.")
         if importpath not in FILENAMES:
             FILENAMES.add(importpath)
-            local_ast = prfsparser(open(importpath).read())
-            local_scrmk = GNumCalc(PReFScript(), importpath, self.import_folder, imported = True)
+            local_ast = prfsparser(importpath.read_text())
+            local_scrmk = GNumCalc(PReFScript(), importpath, self.import_folders, imported = True)
             local_scr = local_scrmk.transform(local_ast)
             self.script |= local_scr
         return ''

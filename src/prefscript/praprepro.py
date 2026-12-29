@@ -9,7 +9,7 @@ Author: Jose L Balcazar, ORCID 0000-0003-4248-4528
 Copyleft: MIT License (https://en.wikipedia.org/wiki/MIT_License)
 '''
 
-from re import compile as re_compile, finditer as re_finditer, MULTILINE
+from re import compile as re_compile, finditer as re_finditer, fullmatch, MULTILINE
 
 class PraPrePro:
     '''
@@ -20,14 +20,16 @@ class PraPrePro:
 
     def __init__(self):
         "group names require Python >= 3.11"
-        pragma = r"^#pragma\s+(?P<which>\w+):\s*(?P<what>[\.\w]+)\s*$"
+        pragma = r"^#pragma\s+(?P<which>\w+):[^\S\n]*(?P<what>[^\n]+?)\s*$"
         self.process = re_compile(pragma, MULTILINE)
 
     def parse(self, source):
         for thing in re_finditer(self.process, source):
             things = thing.groupdict(default = '')
             if which := things['which']:
-                yield which, things['what']
+                value = things['what'].strip()
+                if value and (which == "import_folder" or fullmatch(r"[.\w]+", value)):
+                    yield which, value
 
 
 if __name__ == "__main__":
