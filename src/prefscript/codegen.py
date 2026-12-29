@@ -19,6 +19,15 @@ from prefscript.script import PReFScript       # for the recursive calls on impo
 
 # A handful of ancillary functions
 
+def import_paths(folders):
+    """Accept both a single legacy path and an ordered list of paths."""
+    if folders is None:
+        return ()
+    if isinstance(folders, (str, Path)):
+        folders = (folders,)
+    return tuple(map(Path, folders))
+
+
 def funfactgen():
     "function name factory generator, get names by calling funfact"
     i = 69
@@ -65,10 +74,7 @@ class ScriptMaker(Transformer):
         super().__init__(self)
         self.script = script
         self.imported = imported
-        if import_folder is not None:
-            self.import_folder = Path(import_folder)
-        else:
-            self.import_folder = None
+        self.import_folders = import_paths(import_folder)
         self.filename = filename
         FILENAMES.add(self.filename)
 
@@ -168,9 +174,7 @@ class ScriptMaker(Transformer):
         if not filename.endswith(".prfs"):
             filename += ".prfs"
 
-        import_folders = list()
-        if self.import_folder is not None:
-            import_folders.append(self.import_folder)
+        import_folders = list(self.import_folders)
         import_folders.append(self.filename.parent)
         import_folders.append(Path(__file__).parent / "stdprfs")
 
@@ -186,8 +190,8 @@ class ScriptMaker(Transformer):
             f"Did not find {filename} to import.")
         if importpath not in FILENAMES:
             FILENAMES.add(importpath)
-            local_ast = prfsparser(open(importpath).read())
-            local_scrmk = ScriptMaker(PReFScript(), importpath, imported = True)
+            local_ast = prfsparser(importpath.read_text())
+            local_scrmk = ScriptMaker(PReFScript(), importpath, self.import_folders, imported = True)
             local_scr = local_scrmk.transform(local_ast)
             self.script |= local_scr
         return ''

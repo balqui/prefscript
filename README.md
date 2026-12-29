@@ -56,3 +56,19 @@ Thus, you had available two main ways of programming in
 PReFScript. All this does not apply anymore to versions 2.0.*.
 
 
+
+### Import folders
+
+Repeat `-I` to search multiple folders, for example
+`prefscript -I local -I shared example.prfs 7`. The main script can also
+include multiple directives, one per line.
+
+```
+#pragma import_folder: libraries/math
+#pragma import_folder: libraries/common
+```
+
+Imports, including nested imports, search command-line folders first,
+then pragma folders, each in the order given. Relative folder names
+use the working directory. The importing file's own folder and the
+bundled standard library are searched last.
