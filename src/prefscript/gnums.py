@@ -29,10 +29,6 @@ from prefscript.script import PReFScript       # for the recursive calls on impo
 
 # A handful of ancillary constants and functions
 
-FILENAMES = set()                   # main and imported in order to 
-                                    # avoid import cycles - a bit ugly,
-                                    # consider designing some other way
-
 LIMIT_GNUM = 2 << 999 # 1000 bits ~ about 300 decimal digits
 
 def sss(index):
@@ -69,7 +65,8 @@ class GNumCalc(Transformer):
     into gen_gnum.
     '''
 
-    def __init__(self, script, filename, import_folder = None, imported = False):
+    def __init__(self, script, filename, import_folder = None, imported = False,
+                 *, visited = None):
         "filename must be an already resolved Path()"
         super().__init__(self)
         self.script = script
@@ -79,7 +76,9 @@ class GNumCalc(Transformer):
         else:
             self.import_folder = None
         self.filename = filename
-        FILENAMES.add(self.filename)
+        # Share paths with descendants, never with independent roots.
+        self._visited = set() if visited is None else visited
+        self._visited.add(self.filename)
 
     def single(self, cname):
         nm = cname.value
@@ -203,10 +202,11 @@ class GNumCalc(Transformer):
                 break
         cp.ensure.that(importpath is not None, 
             f"Did not find {filename} to import.")
-        if importpath not in FILENAMES:
-            FILENAMES.add(importpath)
-            local_ast = prfsparser(open(importpath).read())
-            local_scrmk = GNumCalc(PReFScript(), importpath, self.import_folder, imported = True)
+        if importpath not in self._visited:
+            local_ast = prfsparser(importpath.read_text())
+            local_scrmk = GNumCalc(
+                PReFScript(), importpath, self.import_folder,
+                imported = True, visited = self._visited)
             local_scr = local_scrmk.transform(local_ast)
             self.script |= local_scr
         return ''

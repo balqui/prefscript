@@ -31,10 +31,6 @@ funfact = funfactgen().__next__
 def seemsfactgen(nm):
     return nm.startswith('___') and nm[3:].isdigit()
 
-FILENAMES = set()                   # main and imported in order to 
-                                    # avoid import cycles - a bit ugly,
-                                    # consider designing some other way
-
 
 @v_args(inline=True)
 class ScriptMaker(Transformer):
@@ -60,7 +56,8 @@ class ScriptMaker(Transformer):
     leave for later the name change if convenient.
     '''
 
-    def __init__(self, script, filename, import_folder = None, imported = False):
+    def __init__(self, script, filename, import_folder = None, imported = False,
+                 *, visited = None):
         "filename must be an already resolved Path()"
         super().__init__(self)
         self.script = script
@@ -70,7 +67,9 @@ class ScriptMaker(Transformer):
         else:
             self.import_folder = None
         self.filename = filename
-        FILENAMES.add(self.filename)
+        # Share paths with descendants, never with independent roots.
+        self._visited = set() if visited is None else visited
+        self._visited.add(self.filename)
 
     def ascii_const(self, strconst):
         nm = funfact()
@@ -184,10 +183,10 @@ class ScriptMaker(Transformer):
                 break
         ensure.that(importpath is not None, 
             f"Did not find {filename} to import.")
-        if importpath not in FILENAMES:
-            FILENAMES.add(importpath)
-            local_ast = prfsparser(open(importpath).read())
-            local_scrmk = ScriptMaker(PReFScript(), importpath, imported = True)
+        if importpath not in self._visited:
+            local_ast = prfsparser(importpath.read_text())
+            local_scrmk = ScriptMaker(
+                PReFScript(), importpath, imported = True, visited = self._visited)
             local_scr = local_scrmk.transform(local_ast)
             self.script |= local_scr
         return ''
